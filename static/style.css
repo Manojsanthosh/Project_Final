@@ -1,0 +1,10 @@
+body { background: #0f172a; color: white; font-family: 'Segoe UI', sans-serif; padding: 40px; }
+.container { max-width: 900px; margin: auto; }
+.ai-tag { background: #38bdf8; padding: 2px 10px; border-radius: 4px; font-size: 0.6em; vertical-align: middle; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin: 30px 0; }
+.card { background: #1e293b; padding: 30px; border-radius: 15px; border: 1px solid #334155; text-align: center; }
+.chart-box { background: #1e293b; padding: 20px; border-radius: 15px; height: 350px; border: 1px solid #334155; }
+.status-0 { color: #10b981; font-weight: bold; font-size: 1.2em; }
+.status-1 { color: #facc15; font-weight: bold; font-size: 1.2em; }
+.status-2 { color: #ef4444; font-weight: bold; font-size: 1.2em; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }

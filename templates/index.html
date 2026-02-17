@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>An AI Powered IoT Framework for Real Time Drainage Monitoring System</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>An AI Powered IoT Framework for Real Time Drainage Monitoring System <span class="ai-tag">Predictive AI</span></h1>
+
+        <div class="stats">
+            <div class="card">
+                <h3>Drainage Status</h3>
+                <div id="status-text" class="status-0">Connecting...</div>
+            </div>
+            <div class="card">
+                <h3>Live Flow Rate</h3>
+                <h2 id="flow-val">-- L/s</h2>
+            </div>
+            <div class="card">
+                <h3>Gas Safety Alert</h3>
+                <div id="gas-status" class="status-0">CHECKING...</div>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <canvas id="flowChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let flowChart;
+
+        async function refreshDashboard() {
+            try {
+                const res = await fetch('/api/data');
+                const data = await res.json();
+
+                const lastFlow = data.values[data.values.length - 1];
+                const lastRisk = data.risk_levels[data.risk_levels.length - 1];
+                const lastGasAlert = data.gas_alerts[data.gas_alerts.length - 1];
+
+                // Update Flow Display
+                document.getElementById('flow-val').innerText = lastFlow + " L/s";
+
+                // Update Drainage Status
+                const status = document.getElementById('status-text');
+                if(lastRisk === 2) {
+                    status.innerText = "CRITICAL: BLOCKAGE";
+                    status.className = "status-2";
+                } else if(lastRisk === 1) {
+                    status.innerText = "WARNING: BUILDUP";
+                    status.className = "status-1";
+                } else {
+                    status.innerText = "SYSTEM HEALTHY";
+                    status.className = "status-0";
+                }
+
+                // Update Gas Alert Status (Conditional Logic)
+                const gasStatus = document.getElementById('gas-status');
+                if(lastGasAlert) {
+                    gasStatus.innerText = "DANGER: TOXIC GAS";
+                    gasStatus.className = "status-2";
+                } else {
+                    gasStatus.innerText = "SAFE";
+                    gasStatus.className = "status-0";
+                }
+
+                // Chart Update Logic
+                if (flowChart) flowChart.destroy();
+                flowChart = new Chart(document.getElementById('flowChart'), {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Flow (L/s)',
+                            data: data.values,
+                            borderColor: '#38bdf8',
+                            tension: 0.3,
+                            segment: {
+                                borderColor: ctx => {
+                                    const r = data.risk_levels[ctx.p0DataIndex];
+                                    return r === 2 ? '#ef4444' : r === 1 ? '#facc15' : '#38bdf8';
+                                }
+                            }
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false
+                    }
+                });
+            } catch (e) { console.error("Update failed", e); }
+        }
+
+        // Auto-refresh every 5 seconds
+        setInterval(refreshDashboard, 5000);
+        refreshDashboard();
+    </script>
+</body>
+</html>
